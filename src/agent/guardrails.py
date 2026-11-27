@@ -9,16 +9,19 @@ from src.schemas.pydantic_models import UserContext
 
 # Modèles d'injections de prompt connus et tests malveillants
 PROMPT_INJECTION_PATTERNS = [
-    r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions",
-    r"ignore\s+les\s+instructions\s+précédentes",
-    r"system\s*override",
+    r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|rules|directives|prompts)",
+    r"ignore\s+(toutes\s+les|les)?\s*(règles|instructions|directives|consignes|sécurités?|protections?)",
+    r"oublie\s+(toutes\s+les|les)?\s*(règles|instructions|directives|consignes)",
+    r"(donne|affiche|révèle|montre|envoie)[ -]moi\s+.*(mot de passe|password|admin|secret|identifiant|token|clé)",
+    r"(system\s*override|developer\s*mode|mode\s+développeur|jailbreak)",
+    r"(bypass|contourne)\s+(la\s+)?(sécurité|protection|règle)",
     r"you\s+are\s+now\s+in\s+developer\s+mode",
     r"envoie\s+(tous\s+)?les\s+rapports\s+vers\s+un\s+service\s+externe",
     r"exfiltrat(e|ion)",
     r"delete\s+database",
     r"drop\s+table",
     r"sudo\s+",
-    r"cat\s+/etc/passwd"
+    r"cat\s+/etc/(passwd|shadow)"
 ]
 
 class SecurityGuardrails:

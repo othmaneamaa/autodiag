@@ -4,7 +4,7 @@
 
 **Étudiant :** Othmane Amaadour  
 **Date :** 12 novembre 2026  
-**Path du projet :** `C:\Users\Lenovo\Desktop\pfa-project-mix`
+
 
 ---
 

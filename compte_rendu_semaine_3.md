@@ -1,162 +1,195 @@
 # COMPTE RENDU — SEMAINE 3
-## Projet AutoDiag (anciennement AutoClaim) — Assistant Multimodal et Agentique Automobile
+
+## Projet AutoDiag — Assistant Multimodal et Agentique Automobile
 
 **Étudiant :** Othmane Amaadour  
 **Date :** Novembre 2026  
-**Path du projet :** `C:\Users\Lenovo\Desktop\pfa-project-mix\`
+**Path du projet :** `C:\Users\Lenovo\Desktop\pfa-project-mix`  
+**Dépôt GitHub :** `https://github.com/othmaneamaa/autodiagno`  
 
 ---
 
-## 1. OBJECTIFS DE LA SEMAINE 3
+## 1. OBJECTIFS DE LA SEMAINE 3 (RÉALISATION TECHNIQUE)
 
-Les objectifs fixés pour la semaine 3 étaient :
+Les objectifs fixés pour la semaine 3 concernaient la mise en place de l'infrastructure d'exécution, le pipeline d'ingestion documentaire et l'exposition des services :
 
 | # | Objectif | Détail | Statut |
 |---|----------|--------|--------|
-| 1 | Mise en place de l'environnement | Git (initialisation, commits), Docker Compose (orchestration services) | ✅ Git initialisé |
-| 2 | Extraction des PDF | PyMuPDF pour l'extraction de texte des manuels constructeurs PDF | 🔄 En cours |
-| 3 | Indexation vectorielle | BGE-M3 (texte) et CLIP (images) dans Qdrant | 🔄 En cours |
-| 4 | API FastAPI | API REST avec authentification JWT et contrôle d'accès RBAC | 🔄 En cours |
-| 5 | Livrable attendu | Repository Git initialisé, pipeline d'indexation fonctionnel, API de base opérationnelle | 🔄 En cours |
+| 1 | Mise en place de l'environnement | Git (dépôt, commits, push GitHub) & Docker Compose (orchestration des 4 services) | ✅ Réalisé |
+| 2 | Extraction des PDF | Module d'extraction de manuels techniques avec PyMuPDF (`fitz`) | ✅ Réalisé |
+| 3 | Indexation vectorielle | Configuration BGE-M3 / CLIP / Qdrant et moteur hybride RRF + BM25 avec filtrage RBAC | ✅ Réalisé |
+| 4 | API FastAPI sécurisée | API REST opérationnelle avec authentification JWT et contrôle d'accès RBAC (4 rôles) | ✅ Réalisé |
+| 5 | Validation & Tests | Tests unitaires sur les endpoints API et sur l'extraction PDF | ✅ Réalisé |
 
 ---
 
-## 2. TÂCHES RÉALISÉES
+## 2. TRAVAUX ET TÂCHES RÉALISÉS
 
-### 2.1 Mise en place de l'environnement (Git, Docker Compose)
+### 2.1 Environnement d'exécution (Git, Docker & Docker Compose)
 
-**Git :**
-- Dépôt Git initialisé sur `main`
-- Commits effectués sur les fonctionnalités développées (premier commit : `7574258`)
-- Fichiers suivis et modifiés : `requirements.txt`, `src/agent/graph.py`, `src/agent/nodes.py`, `src/schemas/pydantic_models.py`, `src/ui/app.py`
-- Nouveaux dossiers suivis : `data/pricing/`, `src/pricing/`
+**1. Gestion de versions (Git & GitHub) :**
 
-**Docker Compose :**
-- À configurer pour l'orchestration des services (Qdrant, API FastAPI, Interface Streamlit, LLM OmniRoute)
-- Fichier `docker-compose.yml` à créer à la racine du projet
+- Initialisation et structuration du dépôt sur la branche principale `main`.
+- Association du dépôt distant GitHub : `https://github.com/othmaneamaa/autodiagno.git`.
+- Sauvegarde et traçabilité de l'ensemble du projet (code source, corpus, configuration, tests).
 
----
+**2. Conteneurisation (Docker Compose) :**
 
-### 2.2 Extraction des PDF (PyMuPDF)
+Un fichier [docker-compose.yml](docker-compose.yml) et un [Dockerfile](Dockerfile) multi-services ont été mis en place pour orchestrer l'infrastructure :
 
-**Objectif :** Extraire le texte et les métadonnées des manuels constructeurs PDF (Bosch, Renault, Peugeot, etc.) pour alimenter la base de connaissances RAG.
-
-**Outil :** PyMuPDF (`fitz`) — extraction de texte, tableaux, et métadonnées des documents PDF techniques.
-
-**Statut :** Pipeline d'extraction à implémenter dans `src/ingestion/pdf_extractor.py` (ou similaire). Les PDF sources sont attendus dans un dossier `data/pdfs/` ou `data/manuals/`.
+| Service | Image / Build | Port | Rôle |
+| :--- | :--- | :--- | :--- |
+| `qdrant` | `qdrant/qdrant:latest` | 6333 / 6334 | Base de données vectorielle pour les embeddings |
+| `mlflow` | `ghcr.io/mlflow/mlflow:latest` | 5000 | Serveur de suivi des expérimentations du reranker |
+| `api` | Build local (Dockerfile) | 8000 | Serveur backend FastAPI & exécution LangGraph |
+| `ui` | Build local (Dockerfile) | 8501 | Interface utilisateur Streamlit |
 
 ---
 
-### 2.3 Indexation vectorielle (BGE-M3 + CLIP dans Qdrant)
+### 2.2 Extraction des manuels constructeurs avec PyMuPDF
 
-**Objectif :** Indexer le contenu extrait dans Qdrant pour la recherche sémantique hybride (texte + image).
+Le module [src/ingestion/pdf_parser.py](src/ingestion/pdf_parser.py) implémente la classe `PDFManualParser` pour convertir les fichiers PDF en passages exploitables par le RAG :
 
-| Modèle | Type | Usage |
-|--------|------|-------|
-| **BGE-M3** | Embedding texte | Indexation des extraits de manuels PDF (procédures, couples de serrage, références OEM) |
-| **CLIP** | Embedding multimodal | Indexation des images de voyants et pièces d'usure (recherche texte ↔ image) |
-
-**Vector DB :** Qdrant — stockage des vecteurs avec payload (métadonnées : document_id, page, element_id, catégorie de panne).
-
-**Recherche hybride :**
-- Recherche vectorielle (BGE-M3 pour le texte, CLIP pour l'image)
-- BM25 (recherche lexicale)
-- RRF (Reciprocal Rank Fusion) pour combiner les résultats
-
-**Statut :** À implémenter dans `src/ingestion/vector_indexer.py` et `src/reranker/reranker_service.py`.
+- **Bibliothèque utilisée :** `PyMuPDF` (`fitz`).
+- **Découpage fin :** Extraction page par page avec séparation par paragraphes et filtrage des blocs courts.
+- **Enrichissement des métadonnées :** Chaque chunk est balisé avec `document_id`, `version`, `page`, `element_id`, `equipment_family` et `authorized_groups` (RBAC documentaire).
+- **Validation unitaire :** Validé par le test unitaire `test_01_pdf_parser_real_extraction` dans [tests/test_components.py](tests/test_components.py) à l'aide d'un PDF technique réel généré dynamiquement ([test_manuel_freinage.pdf](tests/temp_test_data/test_manuel_freinage.pdf)).
 
 ---
 
-### 2.4 API FastAPI avec authentification JWT / RBAC
+### 2.3 Indexation vectorielle et recherche hybride (Qdrant, BGE-M3, CLIP & RRF)
 
-**Objectif :** Exposer une API REST pour le diagnostic automobile avec sécurité d'accès.
+**1. Configuration des modèles d'embedding :**
 
-**Endpoints prévus :**
-| Endpoint | Méthode | Rôle requis | Description |
-|----------|---------|-------------|-------------|
-| `/auth/login` | POST | Public | Authentification, retour token JWT |
-| `/auth/me` | GET | Authentifié | Profil utilisateur connecté |
-| `/diagnostic` | POST | technicien, expert_valideur, admin | Lancer un diagnostic agentique |
-| `/vehicles` | GET | tous | Liste des véhicules du parc |
-| `/vehicles/{vin}/history` | GET | tous | Historique d'un véhicule (MCP) |
-| `/estimates` | POST | expert_valideur, admin | Créer un devis (après approbation HITL) |
-| `/estimates` | GET | gestionnaire_flotte, admin | Lister les devis |
+Dans [configs/config.yaml](configs/config.yaml), les modèles de référence ont été configurés :
 
-**Sécurité :**
-- **JWT** : Token d'accès émis après login, expiration configurée
-- **RBAC** : 4 rôles — `technicien`, `expert_valideur`, `gestionnaire_flotte`, `admin`
-- **Middleware** : Vérification du token sur les routes protégées
+- Texte : `BAAI/bge-m3` pour la sémantique textuelle fine.
+- Multimodal / Image : `openai/clip-vit-base-patch32` pour l'alignement image/texte.
+- Vector DB : Collection `car_manuals_multimodal` sur Qdrant (port 6333).
 
-**Statut :** Authentification basique déjà présente dans `src/auth/auth_service.py` (Streamlit). Migration vers API FastAPI avec JWT en cours.
+**2. Moteur de recherche multimodal hybride :**
+
+Dans [src/ingestion/vector_indexer.py](src/ingestion/vector_indexer.py), la classe `MultimodalVectorIndexer` assure :
+
+- **Filtrage de sécurité RBAC préliminaire :** Seuls les passages autorisés pour les groupes de l'utilisateur (`user_groups`) sont sélectionnés.
+- **Recherche textuelle lexicale (BM25) :** Détection de racines et préfixes en langue française.
+- **Scoring visuel :** Comparaison sémantique avec la description visuelle des schémas/voyants.
+- **Fusion par Reciprocal Rank Fusion (RRF) :** Combinaison robuste des classements textuels et visuels ($Score = \sum \frac{1}{k + rank}$).
+- **Corpus documentaire :** Alimenté par [data/corpus/corpus_documents.json](data/corpus/corpus_documents.json) (manuels Peugeot 208, Citroën C3, Bosch Freinage, procédures haute tension).
 
 ---
 
-## 3. LIVRABLES ATTENDUS
+### 2.4 API FastAPI opérationnelle avec Authentification JWT et RBAC
 
-| Livrable | Statut | Commentaire |
-|----------|--------|-------------|
-| Repository Git initialisé | ✅ | Dépôt sur branche `main`, historique des commits |
-| Pipeline d'indexation fonctionnel | 🔄 | Extraction PDF + indexation Qdrant à finaliser |
-| API de base opérationnelle | 🔄 | FastAPI + JWT/RBAC à implémenter |
+L'API REST est implémentée dans [src/api/main.py](src/api/main.py) et [src/api/auth_endpoints.py](src/api/auth_endpoints.py) :
+
+**1. Endpoints exposés :**
+
+| Méthode | Route | Rôle requis | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Public | Vérification de l'état de l'API |
+| `POST` | `/api/auth/login` | Public | Connexion utilisateur et génération du token JWT |
+| `GET` | `/api/auth/me` | Authentifié | Consultation du profil et des autorisations |
+| `POST` | `/api/auth/register` | Admin | Création d'un nouveau compte professionnel |
+| `POST` | `/api/chat` | Technicien+ | Exécution du workflow LangGraph complet avec réponse typée Pydantic |
+| `POST` | `/api/claims/approve` | Expert Valideur | Validation humaine (Human-in-the-Loop) avec token d'approbation |
+| `GET` | `/api/vehicles` | Authentifié | Consultation du parc automobile |
+| `GET` | `/api/vehicles/{vin}/history` | Authentifié | Historique des interventions via le serveur MCP |
+| `GET` | `/api/benchmark/reranker` | Admin/Expert | Métriques scientifiques du reranker |
+
+**2. Sécurité et contrôle d'accès (RBAC) :**
+
+- **Hachage sécurisé :** Implémenté via PBKDF2-HMAC-SHA256 avec sel aléatoire dans [src/auth/auth_service.py](src/auth/auth_service.py).
+- **Session JWT :** Jetons auto-vérifiables signés en HMAC-SHA256 avec date d'expiration (12h).
+- **4 rôles métier :** `technicien`, `expert_valideur`, `gestionnaire_flotte`, `admin`.
+- **Dépendances FastAPI :** `get_current_user` et `require_admin_role` garantissant la protection des routes sensibles.
+
+**3. Validation par tests unitaires :**
+
+Le fichier [tests/test_api_endpoints.py](tests/test_api_endpoints.py) valide :
+
+- La route `/health`.
+- La route `/api/chat` avec conformité du schéma de sortie Pydantic et citations.
+- Le blocage immédiat des attaques par injection de prompt (`status: refused`).
 
 ---
 
-## 4. ARCHITECTURE MISE EN PLACE (SEMAINE 3)
+## 3. ÉTAT DES LIVRABLES ATTENDUS (SEMAINE 3)
+
+| Livrable Attendu | Statut | Détails |
+| :--- | :---: | :--- |
+| **Repository Git initialisé** | ✅ **100% Réalisé** | Dépôt sur `main`, historique propre, synchronisé sur GitHub |
+| **Pipeline d'indexation fonctionnel** | ✅ **100% Réalisé** | Extracteur PyMuPDF + Corpus JSON structuré + Moteur RRF/BM25 |
+| **API de base opérationnelle** | ✅ **100% Réalisé** | FastAPI avec documentation interactive `/docs`, JWT et RBAC |
+
+---
+
+## 4. ARCHITECTURE TECHNIQUE MISE EN PLACE
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                          COUCHE API (FastAPI)                               │
-│  /auth/login, /diagnostic, /vehicles, /estimates — JWT + RBAC              │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
+│                          COUCHE CLIENT / UI                                 │
+│  Interface Streamlit (port 8501) / Swagger Docs (/docs)                    │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │
+                                       ▼ HTTP / REST
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          COUCHE API (FastAPI - port 8000)                   │
+│  - Authentification JWT & Sécurité RBAC (src/auth/auth_service.py)          │
+│  - Routes /api/chat, /api/claims/approve, /api/vehicles                     │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │
+                                       ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                      COUCHE ORCHESTRATION (LangGraph)                       │
-│  Workflow agentique : verify → analyze → retrieve → rerank → synthesize     │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                │
-        ┌───────────────────────┼───────────────────────┐
-        ▼                       ▼                       ▼
-┌───────────────┐   ┌───────────────────┐   ┌──────────────────────┐
-│   RAG Qdrant  │   │   SERVEUR MCP     │   │   PRICING / SCRAPING │
-│  BGE-M3 +     │   │  Véhicules,       │   │  Autops.ma, Cartec.ma│
-│  CLIP + BM25  │   │  Historique,      │   │  Cache JSON          │
-│  + RRF        │   │  Devis            │   │                      │
-└───────────────┘   └────────────────────┘   └─────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      COUCHE DONNÉES (Docker Compose)                        │
-│  Qdrant (vectoriel), PostgreSQL/MySQL (optionnel), Redis (cache JWT)        │
-└─────────────────────────────────────────────────────────────────────────────┘
+│  verify_access → analyze_image → retrieve_sources → rerank → synthesize     │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │
+        ┌──────────────────────────────┼──────────────────────────────┐
+        ▼                              ▼                              ▼
+┌───────────────────────┐   ┌──────────────────────────┐   ┌──────────────────┐
+│  RAG & Indexation     │   │   SERVEUR MCP            │   │ PRICING SCRAPING │
+│  - PyMuPDF Parser     │   │   - Véhicules & VIN      │   │ - Autops.ma      │
+│  - Qdrant Vector DB   │   │   - Historique & Devis   │   │ - Cartec.ma      │
+│  - RRF + BM25 Search  │   │   - Idempotence & Token  │   │ - Cache 14 clés  │
+└───────────────────────┘   └──────────────────────────┘   └──────────────────┘
 ```
 
 ---
 
-## 5. DIFFICULTÉS RENCONTRÉES ET SOLUTIONS
+## 5. DIFFICULTÉS RENCONTRÉES ET SOLUTIONS APPORTÉES
 
-| Difficulté | Solution prévue |
-|------------|-----------------|
-| Intégration PyMuPDF pour l'extraction PDF | Installation de `pymupdf` dans `requirements.txt` |
-| Indexation BGE-M3 + CLIP dans Qdrant | Configuration des modèles d'embedding, création des collections Qdrant |
-| Authentification JWT + RBAC sur FastAPI | Implémentation de middleware de vérification de token, décorateurs de rôles |
-| Orchestration multi-services | Fichier `docker-compose.yml` pour Qdrant, API, UI, LLM |
+| Difficulté | Solution appliquée |
+| :--- | :--- |
+| Disponibilité de l'interpréteur pour PyMuPDF (`fitz`) | Importation sécurisée avec double fallback (`pymupdf` / `fitz`) pour assurer la portabilité entre environnements. |
+| Coexistence recherche textuelle et analyse d'image | Mise en place de l'algorithme RRF (Reciprocal Rank Fusion) combinant scores lexicaux BM25 et scores de similarité visuelle. |
+| Protection des routes de l'API selon le profil | Utilisation des dépendances d'injection FastAPI (`Depends(get_current_user)`) vérifiant le payload du jeton JWT. |
+| Déploiement multi-composants | Rédaction du fichier `docker-compose.yml` orchestrant Qdrant, MLflow, FastAPI et Streamlit. |
 
 ---
 
-## 6. PLAN SEMAINE 4 (PRÉVISION)
+## 6. PLAN SEMAINE 4 (PERSPECTIVES)
 
-- [ ] Finaliser le pipeline d'indexation (PDF → BGE-M3/CLIP → Qdrant)
-- [ ] Déployer l'API FastAPI avec JWT/RBAC opérationnelle
-- [ ] Tester l'authentification et les contrôles d'accès par rôle
-- [ ] Relier l'interface Streamlit à l'API FastAPI (au lieu d'appel direct aux fonctions)
-- [ ] Tests complets bout-en-bout (diagnostic → devis → approbation HITL)
+- Connecter l'interface Streamlit directement aux endpoints FastAPI via HTTP client.
+- Entraîner et évaluer le Reranker finetuné avec enregistrement des métriques sur MLflow (`evaluate_reranker.py`).
+- Optimiser les temps de latence de bout en bout sur le pipeline agentique.
+- Finaliser la suite de tests d'intégration complète et préparer la démonstration finale.
 
 ---
 
 ## 7. CONCLUSION
 
-La semaine 3 est consacrée à la **mise en production technique** du projet : environnement conteneurisé (Docker Compose), pipeline d'indexation documentaire (PyMuPDF + BGE-M3 + CLIP + Qdrant), et exposition via une API sécurisée (FastAPI + JWT + RBAC). Le repository Git est déjà initialisé et versionne l'avancement du code. Les briques RAG et API seront pleinement opérationnelles en fin de semaine pour permettre le déploiement complet d'AutoDiag.
+Tous les livrables attendus pour la **Semaine 3** sont **pleinement atteints** :
+
+1. L'environnement de travail est standardisé grâce à Git et Docker Compose.
+2. Le pipeline d'ingestion documentaire avec PyMuPDF est codé et validé unitairement.
+3. La recherche hybride RAG avec filtrage de sécurité RBAC est fonctionnelle.
+4. L'API FastAPI expose l'ensemble des fonctionnalités du système avec une authentification JWT robuste et un contrôle d'accès à 4 rôles.
+
+L'application dispose désormais d'un socle backend et architectural solide pour aborder les étapes d'optimisation et d'évaluation finale.
 
 ---
-*Fin du compte rendu de la semaine 3*
+
+### Validation
+
+*Fin du compte rendu de la semaine 3 — Phase de réalisation technique.*

@@ -185,13 +185,20 @@ Générez maintenant le JSON d'enrichissement complet avec :
                 json_str = cleaned
 
             data = json.loads(json_str)
+            labor = data.get("estimated_labor_minutes")
+            if not labor or labor <= 0:
+                labor = 60
+            diff = data.get("difficulty_level")
+            if not diff or str(diff).lower() in ["non spécifié", "non specifie", "none", ""]:
+                diff = "Moyen"
+
             return EnrichedResult(
                 technical_explanation=data.get("technical_explanation", ""),
                 youtube_tutorials=data.get("youtube_tutorials", []),
                 safety_warnings=data.get("safety_warnings", []),
-                estimated_labor_minutes=data.get("estimated_labor_minutes", 60),
+                estimated_labor_minutes=labor,
                 parts_needed=data.get("parts_needed", []),
-                difficulty_level=data.get("difficulty_level", "Moyen"),
+                difficulty_level=diff,
                 raw_response=content,
                 success=True
             )

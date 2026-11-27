@@ -103,6 +103,85 @@ def inspect_image_file(image_path: str):
 
 from src.agent.visual_classifier import detect_visual_category
 
+CATEGORY_METRICS = {
+    "tpms_pression_pneu": {
+        "labor_minutes": 20,
+        "difficulty": "Facile",
+        "parts": ["Valve TPMS / Manomètre étalonné"],
+        "safety": ["Contrôler la pression impérativement sur pneumatiques froids", "Vérifier le couple de serrage des écrous de roues"]
+    },
+    "batterie_charge": {
+        "labor_minutes": 35,
+        "difficulty": "Facile",
+        "parts": ["Batterie 12V", "Courroie d'accessoires"],
+        "safety": ["Débrancher d'abord la borne négative (-) pour éviter tout court-circuit", "Porter des gants et des lunettes de protection contre l'acide"]
+    },
+    "surchauffe_moteur": {
+        "labor_minutes": 60,
+        "difficulty": "Moyen",
+        "parts": ["Liquide de refroidissement", "Thermostat / Calorstat", "Sonde de température"],
+        "safety": ["Ne JAMAIS ouvrir le bocal de liquide de refroidissement moteur chaud (risque grave de brûlure)", "Contrôler l'étanchéité du circuit sous pression"]
+    },
+    "adblue_urea": {
+        "labor_minutes": 30,
+        "difficulty": "Facile",
+        "parts": ["Bidon AdBlue 10L ISO 22241", "Joint de bouchon"],
+        "safety": ["Éviter tout contact avec la peinture du véhicule (liquide corrosif)", "Ne pas mettre le contact pendant le remplissage"]
+    },
+    "abs_freinage": {
+        "labor_minutes": 45,
+        "difficulty": "Moyen",
+        "parts": ["Capteur ABS de vitesse de roue", "Faisceau capteur"],
+        "safety": ["Nettoyer la cible magnétique sans solvant agressif", "Vérifier l'entrefer du capteur"]
+    },
+    "frein_plaquette": {
+        "labor_minutes": 60,
+        "difficulty": "Moyen",
+        "parts": ["Jeu de plaquettes de frein avant", "Témoin d'usure", "Nettoyant freins"],
+        "safety": ["Ne pas inhaler les poussières de frein", "Nettoyer l'étrier au nettoyant freins sans solvant gras", "Repousser les pistons avec l'outil adapté"]
+    },
+    "moteur_mil": {
+        "labor_minutes": 60,
+        "difficulty": "Moyen",
+        "parts": ["Filtre à carburant", "Bougies d'allumage", "Sonde lambda"],
+        "safety": ["Attendre le refroidissement de la ligne d'échappement", "Décharger la pression d'injection avant démontage"]
+    }
+}
+
+def reconcile_vin_from_query(query: str, current_vin: Optional[str]) -> Optional[str]:
+    """Si la requête mentionne explicitement un modèle ou une marque, synchroniser avec le bon VIN."""
+    if not query:
+        return current_vin
+    q = query.lower()
+    keywords_map = {
+        "clio": "VF1RZJ00H56123456",
+        "208": "VF3CC8HR0ES123456",
+        "c3": "VF7SA9HP0DW789012",
+        "passat": "WVWZZZ1KZAW678901",
+        "q2": "WA1ZZZ8V3MA345678",
+        "golf": "WVWZZZ1KZAW123456",
+        "classe a": "W1K1770841J567890",
+        "a 200": "W1K1770841J567890",
+        "a200": "W1K1770841J567890",
+        "classe c": "WDD2050861F234567",
+        "c 220": "WDD2050861F234567",
+        "a3": "WAUZZZ8V1KA012345",
+        "polo": "WVWZZZ3CZAW456789",
+        "leon": "W0L0ZZZ2ZNA789012",
+        "léon": "W0L0ZZZ2ZNA789012",
+        "arona": "W0L0ZZZ2ZNA345678",
+        "scala": "W0V0ZZZ2ZNA234567",
+        "captur": "YL1ZZZ1Y81H789012",
+        "megane": "YL1ZZZ1Y81H234567",
+        "mégane": "YL1ZZZ1Y81H234567",
+        "zoé": "YL1ZZZ1Y92J345678",
+        "zoe": "YL1ZZZ1Y92J345678"
+    }
+    for kw, target_vin in keywords_map.items():
+        if kw in q:
+            return target_vin
+    return current_vin
+
 def node_analyze_image_and_query(state: AgentState) -> Dict[str, Any]:
     """Étape 2 : Analyse multimodale conjointe de l'image réelle et de la question."""
     if state.is_prompt_injection_detected:
@@ -112,6 +191,7 @@ def node_analyze_image_and_query(state: AgentState) -> Dict[str, Any]:
     query = state.query
 
     category, visual_summary, meta = detect_visual_category(image_path, query)
+    reconciled_vin = reconcile_vin_from_query(query, state.vin)
 
     # Détection des cas de flou / image dégradée
     if category == "incertain" or meta.get("is_blurry"):
@@ -132,6 +212,7 @@ def node_analyze_image_and_query(state: AgentState) -> Dict[str, Any]:
         "is_image_usable": True,
         "visual_analysis": visual_summary,
         "visual_category": category,
+        "vin": reconciled_vin,
         "budget_model_calls": state.budget_model_calls + 1
     }
 
@@ -167,7 +248,7 @@ def node_consult_mcp_history(state: AgentState) -> Dict[str, Any]:
     if state.final_output is not None:
         return {}
 
-    vin = state.vin
+    vin = reconcile_vin_from_query(state.query, state.vin)
     if not vin:
         return {}
 
@@ -182,6 +263,7 @@ def node_consult_mcp_history(state: AgentState) -> Dict[str, Any]:
     return {
         "vehicle_history": history_res if history_res.get("success") else None,
         "open_claims": claims_res.get("open_claims", []) if claims_res.get("success") else None,
+        "vin": vin,
         "budget_mcp_calls": state.budget_mcp_calls + 2
     }
 
@@ -189,6 +271,8 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
     """Étape 6 : Synthèse de la réponse vérifiable et préparation du devis si pertinent."""
     if state.final_output is not None:
         return {}
+
+    effective_vin = reconcile_vin_from_query(state.query, state.vin)
 
     citations = []
     for chunk in state.reranked_chunks:
@@ -217,10 +301,10 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
             "D'après le guide d'utilisation, ce voyant signale une perte de pression pneumatique d'au moins 20% (système TPMS). "
             "Il est impératif de contrôler la pression des 4 pneumatiques à froid et de réinitialiser le système sur l'ordinateur de bord."
         )
-        if state.vin:
+        if effective_vin:
             proposed_action = ProposedAction(
                 action_type="create_repair_estimate",
-                vin=state.vin,
+                vin=effective_vin,
                 equipment_family="systeme_freinage_liaisons_au_sol",
                 title="Contrôle pression pneumatiques, recherche de fuite et étalonnage TPMS",
                 description="Contrôle visuel bande de roulement, recherche de perforation et réinitialisation de la calibration TPMS.",
@@ -235,10 +319,10 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
             "D'après le manuel atelier constructeur, ce témoin rouge signale un défaut critique du circuit de charge "
             "(alternateur, courroie d'accessoire ou batterie). Arrêt impératif des équipements électriques non vitaux pour éviter la panne complète en circulation."
         )
-        if state.vin:
+        if effective_vin:
             proposed_action = ProposedAction(
                 action_type="create_repair_estimate",
-                vin=state.vin,
+                vin=effective_vin,
                 equipment_family="groupe_motopropulseur_electronique",
                 title="Contrôle circuit de charge, tension alternateur et test batterie",
                 description="Contrôle de la tension débitée par l'alternateur et vérification de la tension de la courroie d'accessoires.",
@@ -253,10 +337,10 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
             "D'après la documentation officielle, ce témoin rouge indique une surchauffe moteur avec dépassement critique de la température (>118°C). "
             "Arrêt immédiat obligatoire du véhicule pour prévenir la rupture du joint de culasse ou le serrage moteur. Contrôler le niveau de liquide à froid."
         )
-        if state.vin:
+        if effective_vin:
             proposed_action = ProposedAction(
                 action_type="create_repair_estimate",
-                vin=state.vin,
+                vin=effective_vin,
                 equipment_family="groupe_motopropulseur_electronique",
                 title="Diagnostic circuit de refroidissement, test moto-ventilateur et purge LDR",
                 description="Recherche de fuite circuit liquide de refroidissement, test du calorstat et sonde de température.",
@@ -271,10 +355,10 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
             "D'après le manuel technique du système antipollution SCR, le voyant UREA signale une réserve critique d'AdBlue ou une défaillance de la pompe SCR. "
             "Un appoint rapide est requis pour éviter le blocage automatique du démarrage moteur à échéance de l'autonomie restante."
         )
-        if state.vin:
+        if effective_vin:
             proposed_action = ProposedAction(
                 action_type="create_repair_estimate",
-                vin=state.vin,
+                vin=effective_vin,
                 equipment_family="groupe_motopropulseur_electronique",
                 title="Remplissage réservoir AdBlue et réinitialisation compteur SCR",
                 description="Appoint liquide AdBlue conforme norme ISO 22241 et réinitialisation de l'indicateur d'autonomie au combiné.",
@@ -289,10 +373,10 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
             "D'après la fiche technique Bosch, le témoin ABS allumé signale la désactivation de l'antiblocage des roues. "
             "Le freinage classique reste fonctionnel mais sans assistance antiblocage d'urgence. Causes courantes : encrassement d'un capteur de roue ou faisceau endommagé."
         )
-        if state.vin:
+        if effective_vin:
             proposed_action = ProposedAction(
                 action_type="create_repair_estimate",
-                vin=state.vin,
+                vin=effective_vin,
                 equipment_family="systeme_freinage_liaisons_au_sol",
                 title="Diagnostic électronique système ABS et contrôle capteurs de vitesse de roue",
                 description="Lecture des codes défauts du calculateur ABS et contrôle de l'entrefer des capteurs de roue avant/arrière.",
@@ -313,7 +397,7 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
                 "L'observation visuelle et la documentation technique Bosch indiquent une cote d'usure inférieure au seuil critique de 2,0 mm. "
                 "Le remplacement du jeu de plaquettes avant est obligatoire pour garantir l'efficacité du freinage et préserver les disques."
             )
-            estimated_cost_mad = 450.0  # ~185€ * 2.4 ≈ 444 MAD, arrondi
+            estimated_cost_mad = 450.0
         elif has_noise_complaint:
             # Cas 2 : Bruit métallique - diagnostic différentiel
             answer_text = (
@@ -325,7 +409,7 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
                 "(5) Plaquettes vitrifiées (surchauffe) — rodage ou remplacement. "
                 "Un contrôle visuel de l'épaisseur garniture, état surface disque, et coulissement étrier est requis pour trancher."
             )
-            estimated_cost_mad = 550.0  # Diagnostic + remplacement potentiel
+            estimated_cost_mad = 550.0
         else:
             # Cas 3 : Frein générique
             answer_text = (
@@ -335,10 +419,10 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
             )
             estimated_cost_mad = 350.0
 
-        if state.vin:
+        if effective_vin:
             proposed_action = ProposedAction(
                 action_type="create_repair_estimate",
-                vin=state.vin,
+                vin=effective_vin,
                 equipment_family="systeme_freinage_liaisons_au_sol",
                 title="Diagnostic et intervention freinage avant (bruit / usure)",
                 description=answer_text[:200] + "...",
@@ -354,10 +438,10 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
             "Il signale un dysfonctionnement du système d'injection ou de dépollution. Un diagnostic électronique (valise OBD-II) "
             "est nécessaire pour relever les codes défauts enregistrés."
         )
-        if state.vin:
+        if effective_vin:
             proposed_action = ProposedAction(
                 action_type="create_repair_estimate",
-                vin=state.vin,
+                vin=effective_vin,
                 equipment_family="groupe_motopropulseur_electronique",
                 title="Diagnostic valise électronique et contrôle circuit d'injection",
                 description="Contrôle approfondi suite à allumage voyant MIL. Analyse codes DTC et contrôle capteurs.",
@@ -381,9 +465,9 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
     )
 
     # --- ENRICHISSEMENT LLM OMNIROUTE (YouTube + explications techniques) ---
-    if LLM_AVAILABLE and state.vin:
+    if LLM_AVAILABLE and effective_vin:
         try:
-            vehicle_info = mcp_service.get_vehicle_spec(state.vin) or {}
+            vehicle_info = mcp_service.get_vehicle_spec(effective_vin) or {}
             citations_for_llm = [
                 {"document_id": c.document_id, "page": c.page, "snippet": c.snippet or ""}
                 for c in citations
@@ -408,14 +492,35 @@ def node_synthesize_and_verify(state: AgentState) -> Dict[str, Any]:
                 print(f"[LLM] Enrichissement réussi pour catégorie {visual_category}")
             else:
                 print(f"[LLM] Fallback utilisé: {enriched.error}")
-                print(f"[LLM] Catégorie: {visual_category}, VIN: {state.vin}")
+                print(f"[LLM] Catégorie: {visual_category}, VIN: {effective_vin}")
         except Exception as e:
             print(f"[LLM] Erreur enrichissement: {e}")
-            print(f"[LLM] Catégorie: {visual_category}, VIN: {state.vin}")
+            print(f"[LLM] Catégorie: {visual_category}, VIN: {effective_vin}")
+
+    # Standards d'intervention réalistes et garantis par catégorie
+    cat_default = CATEGORY_METRICS.get(visual_category, {
+        "labor_minutes": 45,
+        "difficulty": "Moyen",
+        "parts": ["Pièce détachée conforme constructeur"],
+        "safety": ["Respecter scrupuleusement la procédure constructeur", "Porter les EPI adaptés (gants, lunettes)"]
+    })
+
+    if not output.difficulty_level or str(output.difficulty_level).lower() in ["non spécifié", "non specifie", "none", ""]:
+        output.difficulty_level = cat_default["difficulty"]
+
+    if not output.estimated_labor_minutes or output.estimated_labor_minutes <= 0:
+        output.estimated_labor_minutes = cat_default["labor_minutes"]
+
+    if not output.parts_needed:
+        output.parts_needed = cat_default["parts"]
+
+    if not output.safety_alerts:
+        output.safety_alerts = cat_default["safety"]
 
     return {
         "final_output": output,
         "draft_action": proposed_action,
+        "vin": effective_vin,
         "budget_model_calls": state.budget_model_calls + 1
     }
 

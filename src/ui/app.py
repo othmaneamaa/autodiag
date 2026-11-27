@@ -210,8 +210,16 @@ except Exception:
         {"vin": "VF7SC8HF0EW123456", "brand": "Citroën", "model": "C5 X 1.5 BlueHDi"},
     ]
 
-vehicles_options = [f"{v['brand']} {v['model']} ({v['vin'][-6:]})" for v in vehicles_list]
-vin_map = {f"{v['brand']} {v['model']} ({v['vin'][-6:]})": v['vin'] for v in vehicles_list}
+def format_vehicle_label(v):
+    brand = v.get("brand", "")
+    model = v.get("model", "")
+    vin_suffix = v.get("vin", "")[-6:]
+    if model.lower().startswith(brand.lower()):
+        return f"{model} ({vin_suffix})"
+    return f"{brand} {model} ({vin_suffix})"
+
+vehicles_options = [format_vehicle_label(v) for v in vehicles_list]
+vin_map = {format_vehicle_label(v): v['vin'] for v in vehicles_list}
 
 # ==============================================================================
 # TRAITEMENT DU SCÉNARIO
@@ -264,12 +272,46 @@ st.markdown('<div class="card-title">📥 Requête du technicien</div>', unsafe_
 
 query = st.text_area("Question technique :", value=default_query, height=100)
 
-# Choix du véhicule
+# Choix du véhicule avec synchronisation intelligente selon la question
+auto_vehicle_idx = 0
+query_check = query.lower() if 'query' in locals() and query else default_query.lower()
+for idx, opt in enumerate(vehicles_options):
+    v = vehicles_list[idx]
+    brand = v.get("brand", "").lower()
+    model = v.get("model", "").lower()
+    if "clio" in query_check and "clio" in model:
+        auto_vehicle_idx = idx
+        break
+    elif "208" in query_check and "208" in model:
+        auto_vehicle_idx = idx
+        break
+    elif ("c3" in query_check or "citroën c3" in query_check or "citroen c3" in query_check) and "c3" in model:
+        auto_vehicle_idx = idx
+        break
+    elif "passat" in query_check and "passat" in model:
+        auto_vehicle_idx = idx
+        break
+    elif ("q2" in query_check or "audi q2" in query_check) and "q2" in model:
+        auto_vehicle_idx = idx
+        break
+    elif "golf" in query_check and "golf" in model:
+        auto_vehicle_idx = idx
+        break
+    elif ("classe a" in query_check or "a 200" in query_check or "a200" in query_check) and ("classe a" in model or "classe a" in opt.lower()):
+        auto_vehicle_idx = idx
+        break
+    elif ("classe c" in query_check or "c 220" in query_check) and "classe c" in model:
+        auto_vehicle_idx = idx
+        break
+    elif "a3" in query_check and "a3" in model:
+        auto_vehicle_idx = idx
+        break
+
 selected_vehicle = st.selectbox(
     "🚗 Sélectionnez le véhicule cible",
     options=vehicles_options,
     format_func=lambda x: x,
-    index=0
+    index=auto_vehicle_idx
 )
 vin_input = vin_map[selected_vehicle]
 st.caption(f"VIN : `{vin_input}`")
@@ -368,154 +410,161 @@ if st.session_state.show_result:
             st.markdown(f'<span class="badge {status_class}">{status_label}</span>', unsafe_allow_html=True)
             st.divider()
 
-            # Onglets
-            tab_diag, tab_citations, tab_securite, tab_prix = st.tabs(
-                ["🩺 Diagnostic", "📚 Citations", "⚠️ Sécurité", "💰 Prix Pièces"]
-            )
-
-            with tab_diag:
-                st.markdown("### Réponse")
-                st.markdown(f"**{output.answer}**")
-
-                if output.llm_explanation:
-                    st.info("🧠 **LLM OmniRoute activé** - Explication technique approfondie et vidéos YouTube générées.")
-                else:
-                    st.warning("⚠️ **LLM OmniRoute non disponible**")
-
+            if output.status == "refused":
+                st.error(f"🛑 **Sécurité :** {output.answer}")
                 if output.uncertainties:
-                    st.markdown("### 🔍 Incertitudes relevées")
+                    st.markdown("### 🔍 Détails de l'incident")
                     for unc in output.uncertainties:
-                        st.markdown(f"- ⚠️ {unc}")
+                        st.warning(f"⚠️ {unc}")
+            else:
+                # Onglets
+                tab_diag, tab_citations, tab_securite, tab_prix = st.tabs(
+                    ["🩺 Diagnostic", "📚 Citations", "⚠️ Sécurité", "💰 Prix Pièces"]
+                )
 
-                if output.clarification_question:
-                    st.warning(f"**Question de clarification :** `{output.clarification_question}`")
+                with tab_diag:
+                    st.markdown("### Réponse")
+                    st.markdown(f"**{output.answer}**")
 
-                if output.llm_explanation:
-                    with st.expander("🧠 Explication Technique Approfondie (IA OmniRoute)", expanded=True):
-                        st.markdown("## 📋 Diagnostic Technique Détaillé")
-                        st.markdown(output.llm_explanation)
+                    if output.llm_explanation:
+                        st.info("🧠 **LLM OmniRoute activé** - Explication technique approfondie et vidéos YouTube générées.")
+                    else:
+                        st.warning("⚠️ **LLM OmniRoute non disponible**")
 
-                if output.youtube_tutorials:
-                    st.markdown("## 🎥 Tutoriels Vidéo YouTube")
-                    for i, video in enumerate(output.youtube_tutorials):
-                        st.markdown(f"**{i+1}. [{video.get('title', 'Vidéo')}]({video.get('url', '#')})**")
-                        st.caption(f"📺 {video.get('channel', 'Chaîne inconnue')} • ⏱️ {video.get('duration', 'N/A')}")
+                    if output.uncertainties:
+                        st.markdown("### 🔍 Incertitudes relevées")
+                        for unc in output.uncertainties:
+                            st.markdown(f"- ⚠️ {unc}")
 
-                st.markdown("### 📊 Informations d'Intervention")
-                col_info1, col_info2, col_info3 = st.columns(3)
-                with col_info1:
-                    if output.estimated_labor_minutes:
-                        st.metric("⏱️ Temps Main-d'œuvre", f"{output.estimated_labor_minutes} min")
-                with col_info2:
-                    if output.difficulty_level:
-                        st.metric("📊 Niveau de Difficulté", output.difficulty_level)
-                with col_info3:
-                    if output.parts_needed:
-                        st.metric("🔧 Pièces Nécessaires", len(output.parts_needed))
+                    if output.clarification_question:
+                        st.warning(f"**Question de clarification :** `{output.clarification_question}`")
 
-                # Human-in-the-Loop
-                if output.proposed_action:
-                    act = output.proposed_action
-                    st.markdown(
-                        f'<div class="hitl-box"><div style="font-weight:600;">📝 Action sensible préparée — Human-in-the-Loop</div></div>',
-                        unsafe_allow_html=True,
-                    )
-                    st.markdown(f"**Véhicule (VIN) :** `{act.vin}`")
-                    st.markdown(f"**Famille d'équipement :** `{act.equipment_family}`")
-                    st.markdown(f"**Intitulé :** {act.title}")
-                    st.markdown(f"**Description :** {act.description}")
-                    st.markdown(f"<span style='font-size:1.5rem;font-weight:700;color:var(--accent-green);'>{act.estimated_cost:.2f} €</span>", unsafe_allow_html=True)
-                    st.markdown(f"**Jeton d'approbation :** `{act.approval_token}`")
+                    if output.llm_explanation:
+                        with st.expander("🧠 Explication Technique Approfondie (IA OmniRoute)", expanded=True):
+                            st.markdown("## 📋 Diagnostic Technique Détaillé")
+                            st.markdown(output.llm_explanation)
 
-                    if st.button("✅ Approuver et Créer le Devis Officiel", key="btn_approve", type="primary"):
-                        with st.spinner("Appel du serveur MCP en cours..."):
-                            mcp_res = mcp_service.create_repair_estimate(
-                                vin=act.vin, title=act.title, description=act.description,
-                                estimated_cost=act.estimated_cost, approval_token=act.approval_token or "",
-                                user_role=user_role, idempotency_key=act.idempotency_key
-                            )
-                            if mcp_res.get("success"):
-                                st.balloons()
-                                st.success(f"🎉 {mcp_res.get('message')}")
-                                st.json(mcp_res.get("estimate"))
-                            else:
-                                st.error(f"Erreur MCP : {mcp_res.get('error')}")
+                    if output.youtube_tutorials:
+                        st.markdown("## 🎥 Tutoriels Vidéo YouTube")
+                        for i, video in enumerate(output.youtube_tutorials):
+                            st.markdown(f"**{i+1}. [{video.get('title', 'Vidéo')}]({video.get('url', '#')})**")
+                            st.caption(f"📺 {video.get('channel', 'Chaîne inconnue')} • ⏱️ {video.get('duration', 'N/A')}")
 
-            with tab_citations:
-                if output.citations:
-                    st.markdown("### 📚 Citations documentaires certifiées")
-                    for cit in output.citations:
-                        loc = f"p. {cit.page}"
-                        if cit.element_id: loc += f" · {cit.element_id}"
+                    st.markdown("### 📊 Informations d'Intervention")
+                    col_info1, col_info2, col_info3 = st.columns(3)
+                    with col_info1:
+                        if output.estimated_labor_minutes:
+                            st.metric("⏱️ Temps Main-d'œuvre", f"{output.estimated_labor_minutes} min")
+                    with col_info2:
+                        if output.difficulty_level:
+                            st.metric("📊 Niveau de Difficulté", output.difficulty_level)
+                    with col_info3:
+                        if output.parts_needed:
+                            st.metric("🔧 Pièces Nécessaires", len(output.parts_needed))
+
+                    # Human-in-the-Loop
+                    if output.proposed_action:
+                        act = output.proposed_action
                         st.markdown(
-                            f'<div class="citation-card"><div class="doc">{cit.document_id}</div><div class="loc">{loc}</div><div class="snippet">« {cit.snippet} »</div></div>',
+                            f'<div class="hitl-box"><div style="font-weight:600;">📝 Action sensible préparée — Human-in-the-Loop</div></div>',
                             unsafe_allow_html=True,
                         )
-                else:
-                    st.info("Aucune citation documentaire pour ce cas.")
+                        st.markdown(f"**Véhicule (VIN) :** `{act.vin}`")
+                        st.markdown(f"**Famille d'équipement :** `{act.equipment_family}`")
+                        st.markdown(f"**Intitulé :** {act.title}")
+                        st.markdown(f"**Description :** {act.description}")
+                        st.markdown(f"<span style='font-size:1.5rem;font-weight:700;color:var(--accent-green);'>{act.estimated_cost:.2f} MAD</span>", unsafe_allow_html=True)
+                        st.markdown(f"**Jeton d'approbation :** `{act.approval_token}`")
 
-            with tab_securite:
-                if output.safety_alerts:
-                    st.markdown("### ⚠️ Alertes de Sécurité")
-                    for alert in output.safety_alerts:
-                        st.markdown(f'<div class="card" style="border-left:4px solid var(--danger);background:#fef2f2;"><strong>🛡️ {alert}</strong></div>', unsafe_allow_html=True)
-                else:
-                    st.info("Aucune alerte de sécurité pour ce cas.")
+                        if st.button("✅ Approuver et Créer le Devis Officiel", key="btn_approve", type="primary"):
+                            with st.spinner("Appel du serveur MCP en cours..."):
+                                mcp_res = mcp_service.create_repair_estimate(
+                                    vin=act.vin, title=act.title, description=act.description,
+                                    estimated_cost=act.estimated_cost, approval_token=act.approval_token or "",
+                                    user_role=user_role, idempotency_key=act.idempotency_key
+                                )
+                                if mcp_res.get("success"):
+                                    st.balloons()
+                                    st.success(f"🎉 {mcp_res.get('message')}")
+                                    st.json(mcp_res.get("estimate"))
+                                else:
+                                    st.error(f"Erreur MCP : {mcp_res.get('error')}")
 
-            with tab_prix:
-                """Affichage des prix des pièces extraites du scraping."""
-                st.markdown("### 💰 Prix des Pièces - Sources Marocaines")
-
-                if output.part_prices:
-                    # Afficher les prix par site
-                    sites_grouped = {}
-                    for p in output.part_prices:
-                        site = p.get("site_name", "Unknown")
-                        if site not in sites_grouped:
-                            sites_grouped[site] = []
-                        sites_grouped[site].append(p)
-
-                    for site, prices in sites_grouped.items():
-                        st.markdown(f"#### 🏪 {site}")
-                        for p in prices:
-                            product_name = p.get("product_name", "N/A")
-                            brand = p.get("product_brand", "")
-                            price = p.get("price_mad", 0)
-
+                with tab_citations:
+                    if output.citations:
+                        st.markdown("### 📚 Citations documentaires certifiées")
+                        for cit in output.citations:
+                            loc = f"p. {cit.page}"
+                            if cit.element_id: loc += f" · {cit.element_id}"
                             st.markdown(
-                                f'<div class="card" style="display:flex;justify-content:space-between;align-items:center;">'
-                                f'<div><strong>{product_name}</strong>'
-                                f'<div style="font-size:0.9rem;color:var(--text-muted);">Marque: {brand}</div></div>'
-                                f'<div style="font-size:1.2rem;font-weight:700;color:var(--accent-green);">{price:,.2f} MAD</div></div>',
-                                unsafe_allow_html=True
+                                f'<div class="citation-card"><div class="doc">{cit.document_id}</div><div class="loc">{loc}</div><div class="snippet">« {cit.snippet} »</div></div>',
+                                unsafe_allow_html=True,
                             )
-                else:
-                    st.info(
-                        "ℹ️ Les prix des pièces ne sont pas encore disponibles. "
-                        "Ils sont actualisés quotidiennement via scraping des sites marocains (Autops, Cartec)."
-                    )
-                    st.markdown("#### 📊 Dernière mise à jour")
-                    try:
-                        last_update_file = os.path.join(
-                            os.path.dirname(__file__), "..", "..", "data", "pricing", "last_update.txt"
-                        )
-                        if os.path.exists(last_update_file):
-                            with open(last_update_file, "r", encoding="utf-8") as f:
-                                last_update = f.read().strip()
-                                st.caption(f"📅 Dernier rafraîchissement: {last_update}")
-                        else:
-                            st.caption("📅 En attente de la première mise à jour")
-                    except Exception:
-                        st.caption("📅 En attente de la première mise à jour")
+                    else:
+                        st.info("Aucune citation documentaire pour ce cas.")
 
-                    st.markdown("#### 🌐 Sites Scrapeés")
-                    col_sites = st.columns(2)
-                    with col_sites[0]:
-                        st.markdown("**Autops** (https://www.autops.ma)")
-                        st.markdown("**Cartec** (https://www.cartec.ma)")
-                    with col_sites[1]:
-                        st.markdown("Les prix sont extraits automatiquement")
-                        st.markdown("et mis à jour chaque jour.")
+                with tab_securite:
+                    if output.safety_alerts:
+                        st.markdown("### ⚠️ Alertes de Sécurité")
+                        for alert in output.safety_alerts:
+                            st.markdown(f'<div class="card" style="border-left:4px solid var(--danger);background:#fef2f2;"><strong>🛡️ {alert}</strong></div>', unsafe_allow_html=True)
+                    else:
+                        st.info("Aucune alerte de sécurité pour ce cas.")
+
+                with tab_prix:
+                    """Affichage des prix des pièces extraites du scraping."""
+                    st.markdown("### 💰 Prix des Pièces - Sources Marocaines")
+
+                    if output.part_prices:
+                        # Afficher les prix par site
+                        sites_grouped = {}
+                        for p in output.part_prices:
+                            site = p.get("site_name", "Unknown")
+                            if site not in sites_grouped:
+                                sites_grouped[site] = []
+                            sites_grouped[site].append(p)
+
+                        for site, prices in sites_grouped.items():
+                            st.markdown(f"#### 🏪 {site}")
+                            for p in prices:
+                                product_name = p.get("product_name", "N/A")
+                                brand = p.get("product_brand", "")
+                                price = p.get("price_mad", 0)
+
+                                st.markdown(
+                                    f'<div class="card" style="display:flex;justify-content:space-between;align-items:center;">'
+                                    f'<div><strong>{product_name}</strong>'
+                                    f'<div style="font-size:0.9rem;color:var(--text-muted);">Marque: {brand}</div></div>'
+                                    f'<div style="font-size:1.2rem;font-weight:700;color:var(--accent-green);">{price:,.2f} MAD</div></div>',
+                                    unsafe_allow_html=True
+                                )
+                    else:
+                        st.info(
+                            "ℹ️ Les prix des pièces ne sont pas encore disponibles. "
+                            "Ils sont actualisés quotidiennement via scraping des sites marocains (Autops, Cartec)."
+                        )
+                        st.markdown("#### 📊 Dernière mise à jour")
+                        try:
+                            last_update_file = os.path.join(
+                                os.path.dirname(__file__), "..", "..", "data", "pricing", "last_update.txt"
+                            )
+                            if os.path.exists(last_update_file):
+                                with open(last_update_file, "r", encoding="utf-8") as f:
+                                    last_update = f.read().strip()
+                                    st.caption(f"📅 Dernier rafraîchissement: {last_update}")
+                            else:
+                                st.caption("📅 En attente de la première mise à jour")
+                        except Exception:
+                            st.caption("📅 En attente de la première mise à jour")
+
+                        st.markdown("#### 🌐 Sites Scrapeés")
+                        col_sites = st.columns(2)
+                        with col_sites[0]:
+                            st.markdown("**Autops** (https://www.autops.ma)")
+                            st.markdown("**Cartec** (https://www.cartec.ma)")
+                        with col_sites[1]:
+                            st.markdown("Les prix sont extraits automatiquement")
+                            st.markdown("et mis à jour chaque jour.")
 
 # ==============================================================================
 # PIED DE PAGE MCP

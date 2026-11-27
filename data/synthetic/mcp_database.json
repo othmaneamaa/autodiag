@@ -11,11 +11,27 @@
       "fuel_type": "Essence",
       "transmission": "Manuelle 5 rapports",
       "history": [
-        {"date": "2023-11-15", "mileage_km": 35000, "intervention": "Entretien annuel complet : vidange huile moteur 0W20, remplacement filtre à huile et filtre d'habitacle.", "technician_id": "TECH_04"},
-        {"date": "2024-04-10", "mileage_km": 42000, "intervention": "Contrôle géométrie train avant suite à signalement tirage à droite. Réglage parallélisme effectué.", "technician_id": "TECH_12"}
+        {
+          "date": "2023-11-15",
+          "mileage_km": 35000,
+          "intervention": "Entretien annuel complet : vidange huile moteur 0W20, remplacement filtre à huile et filtre d'habitacle.",
+          "technician_id": "TECH_04"
+        },
+        {
+          "date": "2024-04-10",
+          "mileage_km": 42000,
+          "intervention": "Contrôle géométrie train avant suite à signalement tirage à droite. Réglage parallélisme effectué.",
+          "technician_id": "TECH_12"
+        }
       ],
       "open_claims": [
-        {"claim_id": "CLM-2024-089", "created_at": "2024-10-01", "status": "in_progress", "title": "Signalement voyant moteur intermittent lors des phases d'accélération", "estimated_cost": 250.0}
+        {
+          "claim_id": "CLM-2024-089",
+          "created_at": "2024-10-01",
+          "status": "in_progress",
+          "title": "Signalement voyant moteur intermittent lors des phases d'accélération",
+          "estimated_cost": 250.0
+        }
       ]
     },
     "VF7SA9HP0DW789012": {
@@ -29,8 +45,18 @@
       "fuel_type": "Diesel",
       "transmission": "Manuelle 5 rapports",
       "history": [
-        {"date": "2023-05-20", "mileage_km": 60000, "intervention": "Remplacement kit distribution et pompe à eau. Remplacement liquide de refroidissement.", "technician_id": "TECH_02"},
-        {"date": "2024-01-18", "mileage_km": 75000, "intervention": "Remplacement disques et plaquettes de frein avant. Purge circuit de liquide de frein DOT4.", "technician_id": "TECH_08"}
+        {
+          "date": "2023-05-20",
+          "mileage_km": 60000,
+          "intervention": "Remplacement kit distribution et pompe à eau. Remplacement liquide de refroidissement.",
+          "technician_id": "TECH_02"
+        },
+        {
+          "date": "2024-01-18",
+          "mileage_km": 75000,
+          "intervention": "Remplacement disques et plaquettes de frein avant. Purge circuit de liquide de frein DOT4.",
+          "technician_id": "TECH_08"
+        }
       ],
       "open_claims": []
     },
@@ -45,7 +71,12 @@
       "fuel_type": "Essence",
       "transmission": "S-Tronic 7 rapports",
       "history": [
-        {"date": "2024-02-10", "mileage_km": 25000, "intervention": "Entretien prévue Audi : contrôle freinage, liquide de refroidissement, vidange moteur 5W30.", "technician_id": "TECH_01"}
+        {
+          "date": "2024-02-10",
+          "mileage_km": 25000,
+          "intervention": "Entretien prévue Audi : contrôle freinage, liquide de refroidissement, vidange moteur 5W30.",
+          "technician_id": "TECH_01"
+        }
       ],
       "open_claims": []
     },
@@ -60,8 +91,18 @@
       "fuel_type": "Diesel",
       "transmission": "Dual clutch 7 rapports",
       "history": [
-        {"date": "2023-08-05", "mileage_km": 45000, "intervention": "Entretien Mercedes Service A : remplacement filtre à air, filtre à carburant, vidange huile.", "technician_id": "TECH_03"},
-        {"date": "2024-03-22", "mileage_km": 60000, "intervention": "Contrôle ABS suite à témoin allumé. Remplacement capteur roue avant droit.", "technician_id": "TECH_05"}
+        {
+          "date": "2023-08-05",
+          "mileage_km": 45000,
+          "intervention": "Entretien Mercedes Service A : remplacement filtre à air, filtre à carburant, vidange huile.",
+          "technician_id": "TECH_03"
+        },
+        {
+          "date": "2024-03-22",
+          "mileage_km": 60000,
+          "intervention": "Contrôle ABS suite à témoin allumé. Remplacement capteur roue avant droit.",
+          "technician_id": "TECH_05"
+        }
       ],
       "open_claims": []
     },
@@ -76,8 +117,18 @@
       "fuel_type": "Diesel",
       "transmission": "9G-Tronic 9 rapports",
       "history": [
-        {"date": "2023-01-12", "mileage_km": 75000, "intervention": "Remplacement kit distribution complet (pompe à eau, tendeur, poulies).", "technician_id": "TECH_02"},
-        {"date": "2023-11-28", "mileage_km": 90000, "intervention": "Entretien Service C : liquide frein DOT 5.1, filtre habitacle, vidange boîte automatique.", "technician_id": "TECH_04"}
+        {
+          "date": "2023-01-12",
+          "mileage_km": 75000,
+          "intervention": "Remplacement kit distribution complet (pompe à eau, tendeur, poulies).",
+          "technician_id": "TECH_02"
+        },
+        {
+          "date": "2023-11-28",
+          "mileage_km": 90000,
+          "intervention": "Entretien Service C : liquide frein DOT 5.1, filtre habitacle, vidange boîte automatique.",
+          "technician_id": "TECH_04"
+        }
       ],
       "open_claims": []
     },
@@ -92,7 +143,12 @@
       "fuel_type": "Diesel",
       "transmission": "Manuelle 6 rapports",
       "history": [
-        {"date": "2024-01-05", "mileage_km": 48000, "intervention": "Contrôle traction 4x4 et différentiels suite à usage hors route week-end.", "technician_id": "TECH_01"}
+        {
+          "date": "2024-01-05",
+          "mileage_km": 48000,
+          "intervention": "Contrôle traction 4x4 et différentiels suite à usage hors route week-end.",
+          "technician_id": "TECH_01"
+        }
       ],
       "open_claims": []
     },
@@ -107,7 +163,12 @@
       "fuel_type": "Essence",
       "transmission": "DSG 7 rapports",
       "history": [
-        {"date": "2024-03-18", "mileage_km": 25000, "intervention": "Entretien Volkswagen Service Basic : vidange moteur, filtre à air, vérification freinage.", "technician_id": "TECH_06"}
+        {
+          "date": "2024-03-18",
+          "mileage_km": 25000,
+          "intervention": "Entretien Volkswagen Service Basic : vidange moteur, filtre à air, vérification freinage.",
+          "technician_id": "TECH_06"
+        }
       ],
       "open_claims": []
     },
@@ -122,7 +183,12 @@
       "fuel_type": "Hybride Plug-in",
       "transmission": "DSG 6 rapports",
       "history": [
-        {"date": "2023-10-15", "mileage_km": 30000, "intervention": "Contrôle batterie haute tension 312V et système de recharge. Mise à jour logicielle E-Mobility.", "technician_id": "TECH_07"}
+        {
+          "date": "2023-10-15",
+          "mileage_km": 30000,
+          "intervention": "Contrôle batterie haute tension 312V et système de recharge. Mise à jour logicielle E-Mobility.",
+          "technician_id": "TECH_07"
+        }
       ],
       "open_claims": []
     },
@@ -137,7 +203,12 @@
       "fuel_type": "Hybride Plug-in",
       "transmission": "Automatique E-AT",
       "history": [
-        {"date": "2024-04-02", "mileage_km": 10000, "intervention": "EntretienDS Service Premium : vérification système 800V, chargeurs, démarreur.", "technician_id": "TECH_08"}
+        {
+          "date": "2024-04-02",
+          "mileage_km": 10000,
+          "intervention": "EntretienDS Service Premium : vérification système 800V, chargeurs, démarreur.",
+          "technician_id": "TECH_08"
+        }
       ],
       "open_claims": []
     },
@@ -152,7 +223,12 @@
       "fuel_type": "Électrique 100% (52 kWh)",
       "transmission": "Automatique 1 vitesse",
       "history": [
-        {"date": "2024-02-28", "mileage_km": 5000, "intervention": "Premier entretien électrique : vérification système 400V, batterie state-of-health 98%, chargeurs.", "technician_id": "TECH_09"}
+        {
+          "date": "2024-02-28",
+          "mileage_km": 5000,
+          "intervention": "Premier entretien électrique : vérification système 400V, batterie state-of-health 98%, chargeurs.",
+          "technician_id": "TECH_09"
+        }
       ],
       "open_claims": []
     },
@@ -167,7 +243,12 @@
       "fuel_type": "Hybride Plug-in 1.2 TCE",
       "transmission": "Automatique E-Tech",
       "history": [
-        {"date": "2024-01-10", "mileage_km": 15000, "intervention": "Contrôle hybride : cycle batterie, chargeurs, démarreur-générateur ISG.", "technician_id": "TECH_09"}
+        {
+          "date": "2024-01-10",
+          "mileage_km": 15000,
+          "intervention": "Contrôle hybride : cycle batterie, chargeurs, démarreur-générateur ISG.",
+          "technician_id": "TECH_09"
+        }
       ],
       "open_claims": []
     },
@@ -182,7 +263,12 @@
       "fuel_type": "Essence",
       "transmission": "Manuelle 6 rapports",
       "history": [
-        {"date": "2023-06-20", "mileage_km": 50000, "intervention": "Remplacement plaquettes frein avant suite à usure normale.", "technician_id": "TECH_10"}
+        {
+          "date": "2023-06-20",
+          "mileage_km": 50000,
+          "intervention": "Remplacement plaquettes frein avant suite à usure normale.",
+          "technician_id": "TECH_10"
+        }
       ],
       "open_claims": []
     },
@@ -197,7 +283,12 @@
       "fuel_type": "Essence",
       "transmission": "DSG 7 rapports",
       "history": [
-        {"date": "2024-02-15", "mileage_km": 30000, "intervention": "Service Seat : vidange moteur 5W30, filtre à air, vérification électronique.", "technician_id": "TECH_06"}
+        {
+          "date": "2024-02-15",
+          "mileage_km": 30000,
+          "intervention": "Service Seat : vidange moteur 5W30, filtre à air, vérification électronique.",
+          "technician_id": "TECH_06"
+        }
       ],
       "open_claims": []
     },
@@ -212,7 +303,12 @@
       "fuel_type": "Essence",
       "transmission": "Manuelle 6 rapports",
       "history": [
-        {"date": "2024-03-05", "mileage_km": 10000, "intervention": "Entretien Škoda : vidange 5W30, filtre habitacle, vérification freinage.", "technician_id": "TECH_06"}
+        {
+          "date": "2024-03-05",
+          "mileage_km": 10000,
+          "intervention": "Entretien Škoda : vidange 5W30, filtre habitacle, vérification freinage.",
+          "technician_id": "TECH_06"
+        }
       ],
       "open_claims": []
     },
@@ -227,7 +323,12 @@
       "fuel_type": "Essence",
       "transmission": "Manuelle 5 rapports",
       "history": [
-        {"date": "2024-01-18", "mileage_km": 40000, "intervention": "Entretien Volkswagen Basic : vidange moteur, filtre à air, vérification pneus.", "technician_id": "TECH_06"}
+        {
+          "date": "2024-01-18",
+          "mileage_km": 40000,
+          "intervention": "Entretien Volkswagen Basic : vidange moteur, filtre à air, vérification pneus.",
+          "technician_id": "TECH_06"
+        }
       ],
       "open_claims": []
     },
@@ -242,7 +343,12 @@
       "fuel_type": "Essence",
       "transmission": "Dual clutch 7 rapports",
       "history": [
-        {"date": "2023-09-12", "mileage_km": 65000, "intervention": "Entretien Mercedes Service A : remplacement filtre à air, filtre à carburant, vidange huile.", "technician_id": "TECH_03"}
+        {
+          "date": "2023-09-12",
+          "mileage_km": 65000,
+          "intervention": "Entretien Mercedes Service A : remplacement filtre à air, filtre à carburant, vidange huile.",
+          "technician_id": "TECH_03"
+        }
       ],
       "open_claims": []
     },
@@ -257,7 +363,12 @@
       "fuel_type": "Essence",
       "transmission": "DSG 7 rapports",
       "history": [
-        {"date": "2024-02-20", "mileage_km": 48000, "intervention": "Contrôle électronique MMI et système audio Burmester.", "technician_id": "TECH_01"}
+        {
+          "date": "2024-02-20",
+          "mileage_km": 48000,
+          "intervention": "Contrôle électronique MMI et système audio Burmester.",
+          "technician_id": "TECH_01"
+        }
       ],
       "open_claims": []
     },
@@ -272,7 +383,12 @@
       "fuel_type": "Essence",
       "transmission": "Dual clutch 7 rapports",
       "history": [
-        {"date": "2023-12-05", "mileage_km": 55000, "intervention": "Contrôle traction intégrale 4MATIC et différentiel arrière.", "technician_id": "TECH_05"}
+        {
+          "date": "2023-12-05",
+          "mileage_km": 55000,
+          "intervention": "Contrôle traction intégrale 4MATIC et différentiel arrière.",
+          "technician_id": "TECH_05"
+        }
       ],
       "open_claims": []
     },
@@ -287,7 +403,12 @@
       "fuel_type": "Essence",
       "transmission": "S-Tronic 7 rapports",
       "history": [
-        {"date": "2024-03-28", "mileage_km": 15000, "intervention": "Service Audi Premium : vidange moteur 5W30, filtre à air, vérification freinage performance.", "technician_id": "TECH_01"}
+        {
+          "date": "2024-03-28",
+          "mileage_km": 15000,
+          "intervention": "Service Audi Premium : vidange moteur 5W30, filtre à air, vérification freinage performance.",
+          "technician_id": "TECH_01"
+        }
       ],
       "open_claims": []
     },
@@ -302,7 +423,12 @@
       "fuel_type": "Électrique 100% (41 kWh)",
       "transmission": "Automatique 1 vitesse",
       "history": [
-        {"date": "2023-07-15", "mileage_km": 70000, "intervention": "Contrôle batterie 400V et état de santé (SOH). Mise à niveau software BMS.", "technician_id": "TECH_09"}
+        {
+          "date": "2023-07-15",
+          "mileage_km": 70000,
+          "intervention": "Contrôle batterie 400V et état de santé (SOH). Mise à niveau software BMS.",
+          "technician_id": "TECH_09"
+        }
       ],
       "open_claims": []
     },
@@ -317,7 +443,12 @@
       "fuel_type": "Diesel",
       "transmission": "Manuelle 8 rapports",
       "history": [
-        {"date": "2024-01-22", "mileage_km": 65000, "intervention": "Contrôle suspension Hydropneumatique et vérification niveau liquide.", "technician_id": "TECH_11"}
+        {
+          "date": "2024-01-22",
+          "mileage_km": 65000,
+          "intervention": "Contrôle suspension Hydropneumatique et vérification niveau liquide.",
+          "technician_id": "TECH_11"
+        }
       ],
       "open_claims": []
     },
@@ -332,13 +463,56 @@
       "fuel_type": "Diesel",
       "transmission": "Manuelle 5 rapports",
       "history": [
-        {"date": "2023-03-15", "mileage_km": 95000, "intervention": "Entretien annuel : vidange huile 5W30, filtres huile/habitacle/carburant, contrôle freinage.", "technician_id": "TECH_04"},
-        {"date": "2024-01-20", "mileage_km": 105000, "intervention": "Remplacement courroie accessoire et galet tendeur.", "technician_id": "TECH_02"}
+        {
+          "date": "2023-03-15",
+          "mileage_km": 95000,
+          "intervention": "Entretien annuel : vidange huile 5W30, filtres huile/habitacle/carburant, contrôle freinage.",
+          "technician_id": "TECH_04"
+        },
+        {
+          "date": "2024-01-20",
+          "mileage_km": 105000,
+          "intervention": "Remplacement courroie accessoire et galet tendeur.",
+          "technician_id": "TECH_02"
+        }
       ],
       "open_claims": []
     }
   },
   "created_estimates": [
-    {"estimate_id": "EST-A1B2C3D4", "vin": "VF3CC8HR0ES123456", "title": "Remplacement filtre habitacle", "description": "Filtre cabine pollen", "estimated_cost": 45.0, "approved_by_role": "expert_valideur", "approval_token": "APP-998877", "idempotency_key": "IDEMP-112233", "status": "validated", "created_at": "2024-10-15T14:30:00"}
+    {
+      "estimate_id": "EST-A1B2C3D4",
+      "vin": "VF3CC8HR0ES123456",
+      "title": "Remplacement filtre habitacle",
+      "description": "Filtre cabine pollen",
+      "estimated_cost": 45.0,
+      "approved_by_role": "expert_valideur",
+      "approval_token": "APP-998877",
+      "idempotency_key": "IDEMP-112233",
+      "status": "validated",
+      "created_at": "2024-10-15T14:30:00"
+    },
+    {
+      "estimate_id": "EST-8639BB83",
+      "vin": "VF3CC8HR0ES123456",
+      "title": "Changement filtre à carburant",
+      "description": "Entretien programmé",
+      "estimated_cost": 95.0,
+      "approved_by_role": "expert_valideur",
+      "approval_token": "APP-VALID-API-77",
+      "idempotency_key": "dc3b0779-2055-44c7-a68a-8fb045eb5763",
+      "status": "validated"
+    },
+    {
+      "estimate_id": "EST-E1B0797D",
+      "vin": "VF1RZJ00H56123456",
+      "title": "Diagnostic et intervention freinage avant (bruit / usure)",
+      "description": "Un bruit métallique au freinage avant peut avoir plusieurs causes : (1) Indicateur d'usure plaquettes (lame métallique) touchant le disque — usure critique, remplacement immédiat ; (2) Disques rainuré...",
+      "estimated_cost": 550.0,
+      "approved_by_role": "technicien",
+      "approval_token": "APP-A85A74",
+      "idempotency_key": "IDEMP-F1EC372A",
+      "status": "validated"
+    }
   ]
 }

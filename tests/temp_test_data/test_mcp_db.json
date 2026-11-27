@@ -45,6 +45,17 @@
       "approval_token": "APP-VALID-123",
       "idempotency_key": "IDEMP-TEST-1c5644",
       "status": "validated"
+    },
+    {
+      "estimate_id": "EST-971CED0A",
+      "vin": "VF3CC8HR0ES123456",
+      "title": "Remplacement filtre habitacle",
+      "description": "Intervention préventive",
+      "estimated_cost": 65.0,
+      "approved_by_role": "expert_valideur",
+      "approval_token": "APP-VALID-123",
+      "idempotency_key": "IDEMP-TEST-7b53d5",
+      "status": "validated"
     }
   ]
 }
