@@ -56,3 +56,8 @@ docs/_build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Comptes rendus et documentation locale (non versionnés)
+compte_rendu_semaine_*.md
+point.md
+*.pdf
