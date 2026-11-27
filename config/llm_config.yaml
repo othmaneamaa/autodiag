@@ -4,8 +4,8 @@
 
 llm:
   provider: "omniroute"
-  base_url: "http://localhost:20128/v1"
-  api_key: "sk-7be7f176e2157954-2205ac-670eb09b"
+  base_url: "metre_le_lien_de_la_cle"
+  api_key: "metre_votre_cle"
   default_model: "mix-ia"
   timeout_seconds: 120
   max_retries: 3
