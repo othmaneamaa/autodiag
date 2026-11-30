@@ -6,6 +6,7 @@ Crée 3 images techniques dans data/sample_images/ :
 3. photo_floue_inconnue.png : Photo délibérément floue / sombre pour tester l'incertitude
 """
 
+
 import os
 from PIL import Image, ImageDraw, ImageFilter
 
