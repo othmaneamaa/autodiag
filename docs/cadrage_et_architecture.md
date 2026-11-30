@@ -1,7 +1,7 @@
 # 📑 Livrable 1 : Note de Cadrage et Architecture Technique
 
 **Projet :** AutoClaim — Assistant Documentaire Multimodal et Agentique pour le Diagnostic Automobile  
-**Référence :** Projet Intégrateur d'IA Générative Multimodale (Spécification MAINTIDOC)  
+
 
 ---
 
