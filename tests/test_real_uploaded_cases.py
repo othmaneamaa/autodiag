@@ -6,6 +6,7 @@ Test de cas réels concrets téléversés :
 Vérifie que chaque cas réel renvoie le bon diagnostic, le bon manuel et le bon devis.
 """
 
+
 import os
 import sys
 import unittest
