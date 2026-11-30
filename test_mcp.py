@@ -4,6 +4,7 @@ Permet de vérifier que les deux fonctionnalités "Consultation directe du Serve
 répondent correctement : historique du véhicule et liste des devis.
 """
 
+
 import sys
 import os
 import json
