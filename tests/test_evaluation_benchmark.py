@@ -11,6 +11,7 @@ Exécute les 150 scénarios de test définis dans la Section 10 du document MAIN
 Mesure les indicateurs de fidélité, de sécurité, d'absence de fuite et de citations valides.
 """
 
+
 import os
 import sys
 import time
