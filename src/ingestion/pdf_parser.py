@@ -5,6 +5,7 @@ Découpe les manuels techniques en passages textuels, tables et métadonnées
 Conforme à la Section 4.1 du document MAINTIDOC.
 """
 
+
 import os
 import json
 from typing import List, Dict, Any, Optional
