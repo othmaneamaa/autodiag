@@ -5,3 +5,4 @@ if os.path.exists(db_path):
     print(f"Deleted: {db_path}")
 else:
     print("File not found")
+    
