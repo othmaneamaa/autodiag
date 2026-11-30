@@ -1,8 +1,3 @@
-"""
-Télécharge de vraies photographies réelles libres de droits depuis Wikimedia Commons.
-Permet d'avoir des cas 100% réels et concrets pour la démonstration.
-"""
-
 import os
 import urllib.request
 
