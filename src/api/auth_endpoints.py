@@ -3,6 +3,7 @@ Endpoints d'authentification professionnelle pour AutoClaim API.
 Gère le login, la validation de session JWT, la gestion des rôles et la création d'utilisateurs.
 """
 
+
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from pydantic import BaseModel
 from typing import Optional, List
