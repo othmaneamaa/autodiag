@@ -4,6 +4,7 @@ Expose les outils de consultation d'historique et de création sécurisée de de
 Gère l'idempotence, la validation des tokens d'approbation et le contrôle d'accès.
 """
 
+
 import json
 import os
 import uuid
