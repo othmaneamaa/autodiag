@@ -10,6 +10,7 @@ Teste unitairement chaque composant clé de l'architecture :
 7. Validation stricte du schéma de sortie Pydantic
 """
 
+
 import os
 import sys
 import unittest
