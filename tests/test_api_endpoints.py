@@ -8,6 +8,7 @@ Teste les routes :
 - GET /api/benchmark/reranker (Métriques scientifiques)
 """
 
+
 import os
 import sys
 import unittest
