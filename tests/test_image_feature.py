@@ -6,6 +6,7 @@ Vérifie :
 3. Détection physique de flou/contraste insuffisant menant à l'abstention
 """
 
+
 import os
 import sys
 import unittest
